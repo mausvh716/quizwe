@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quizerr – AI Quiz Buddy 🚀</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0b5ed7;
+  color: white;
+  padding: 20px;
+  overflow-x: hidden;
+}
+h1 {
+  text-align: center;
+  font-size: 48px;
+  text-shadow: 2px 2px black;
+}
+.logo {
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+textarea {
+  width: 100%;
+  height: 140px;
+  margin-top: 10px;
+  font-size: 16px;
+}
+button {
+  padding: 10px 20px;
+  margin: 10px 5px 20px 0;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  background-color: #ffd700;
+  color: black;
+  font-weight: bold;
+}
+.question {
+  background: white;
+  color: black;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  position: relative;
+  box-shadow: 2px 2px 10px black;
+}
+.correct-answer {
+  color: green;
+  font-weight: bold;
+  margin-left: 10px;
+}
+.ai {
+  margin-top: 5px;
+  font-size: 14px;
+  color: #ffd700;
+  font-weight: bold;
+}
+#result {
+  font-size: 22px;
+  margin-top: 20px;
+  text-shadow: 1px 1px black;
+}
+.spaceship {
+  position: absolute;
+  width: 50px;
+  top: -60px;
+  left: 0;
+  transition: transform 2s ease-in-out;
+}
+.mars {
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  width: 80px;
+}
+</style>
+</head>
+<body>
+
+<h1 class="logo">QUIZERR 🚀</h1>
+<p>Paste questions (one per line). Select your answer. Spaceship flies to Mars if correct!</p>
+
+<textarea id="inputText" placeholder="Example: What does homozygot mean?"></textarea>
+<br>
+<button onclick="generateQuiz()">Generate Quiz</button>
+<button onclick="checkAnswers()">Check Answers</button>
+
+<div id="quiz"></div>
+<div id="result"></div>
+
+<img src="https://cdn-icons-png.flaticon.com/512/2950/2950739.png" id="spaceship" class="spaceship" style="display:none;">
+<img src="https://cdn-icons-png.flaticon.com/512/3213/3213686.png" class="mars">
+
+<script>
+let totalQuestions = 0;
+let score = 0;
+const correctAnswers = [];
+
+function generateQuiz() {
+  const text = document.getElementById("inputText").value;
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = "";
+  score = 0;
+  correctAnswers.length = 0;
+
+  const questions = text.split("\n").filter(q => q.trim() !== "");
+  totalQuestions = questions.length;
+
+  questions.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "question";
+
+    const options = ["A","B","C"];
+    const correct = options[Math.floor(Math.random()*3)];
+    correctAnswers.push(correct);
+
+    div.innerHTML = `
+      <p><strong>Q${i+1}:</strong> ${q}</p>
+      <label><input type="radio" name="q${i}" value="A"> Option A ${correct==="A"?'<span class="correct-answer">(Correct)</span>':''}</label><br>
+      <label><input type="radio" name="q${i}" value="B"> Option B ${correct==="B"?'<span class="correct-answer">(Correct)</span>':''}</label><br>
+      <label><input type="radio" name="q${i}" value="C"> Option C ${correct==="C"?'<span class="correct-answer">(Correct)</span>':''}</label>
+      <div class="ai" id="ai${i}"></div>
+    `;
+    quizDiv.appendChild(div);
+  });
+
+  document.getElementById("spaceship").style.display = "none";
+}
+
+function checkAnswers() {
+  score = 0;
+  const spaceship = document.getElementById("spaceship");
+  let anyCorrect = false;
+
+  for (let i = 0; i < totalQuestions; i++) {
+    const options = document.getElementsByName("q" + i);
+    let chosen = "";
+    options.forEach(o => { if (o.checked) chosen = o.value; });
+
+    const ai = document.getElementById("ai" + i);
+    if (chosen === correctAnswers[i]) {
+      score++;
+      ai.textContent = "🤖 AI Buddy: Correct!";
+      anyCorrect = true;
+    } else {
+      ai.textContent = `🤖 AI Buddy: Incorrect. Correct is Option ${correctAnswers[i]}.`;
+    }
+  }
+
+  const percent = Math.round((score / totalQuestions) * 100);
+  let grade = percent >= 95 ? "A" :
+              percent >= 89 ? "B" :
+              percent >= 74 ? "C" :
+              percent >= 60 ? "D" :
+              percent >= 45 ? "E" : "F";
+
+  document.getElementById("result").innerHTML =
+    `Score: ${score}/${totalQuestions} (${percent}%)<br>Grade: <strong>${grade}</strong>`;
+
+  if (anyCorrect) {
+    spaceship.style.display = "block";
+    spaceship.style.transform = "translateX(90vw) translateY(-50px) rotate(720deg)";
+    setTimeout(()=>{spaceship.style.transform="translateX(0) translateY(-60px) rotate(0deg)";}, 3000);
+  }
+}
+</script>
+
+</body>
+</html>
